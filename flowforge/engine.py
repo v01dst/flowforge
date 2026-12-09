@@ -116,7 +116,8 @@ class Engine:
             result.exit_code = exit_code
             result.output_tail = (output or "")[-self.output_tail:]
             if error is None and exit_code == 0:
-                missing = [p for p in task.produces if not (self.cwd / p).exists()]
+                task_cwd = self._task_cwd(task)
+                missing = [p for p in task.produces if not (task_cwd / p).exists()]
                 if missing:
                     error = "missing produced file(s): " + ", ".join(missing)
                 else:
@@ -136,17 +137,24 @@ class Engine:
                 self._emit(Event("task_failed", task.name, result.error, attempt))
         return result
 
+    def _task_cwd(self, task):
+        if not task.cwd:
+            return self.cwd
+        path = Path(task.cwd)
+        return path if path.is_absolute() else self.cwd / path
+
     def _run_once(self, task):
+        task_cwd = self._task_cwd(task)
         env = dict(os.environ)
         env.update(self.spec.env)
         env.update(task.env)
         try:
             if isinstance(task.run, str):
-                proc = subprocess.run(task.run, shell=True, cwd=str(self.cwd), env=env,
+                proc = subprocess.run(task.run, shell=True, cwd=str(task_cwd), env=env,
                                       capture_output=True, text=True, errors="replace",
                                       timeout=task.timeout)
             else:
-                proc = subprocess.run(task.run, cwd=str(self.cwd), env=env,
+                proc = subprocess.run(task.run, cwd=str(task_cwd), env=env,
                                       capture_output=True, text=True, errors="replace",
                                       timeout=task.timeout)
             return proc.returncode, (proc.stdout or "") + (proc.stderr or ""), None

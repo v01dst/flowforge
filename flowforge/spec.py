@@ -20,6 +20,7 @@ class Task:
     env: dict = field(default_factory=dict)
     ignore_failure: bool = False
     produces: list = field(default_factory=list)
+    cwd: object = None                # per-task working directory or None
 
 
 @dataclass
@@ -72,6 +73,7 @@ def _parse_task(raw, index):
         timeout=timeout, env={str(k): str(v) for k, v in env.items()},
         ignore_failure=bool(raw.get("ignore_failure", False)),
         produces=_as_str_list(raw.get("produces"), "produces", name),
+        cwd=raw.get("cwd"),
     )
 
 

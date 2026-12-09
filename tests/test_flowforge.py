@@ -98,6 +98,15 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(task.attempts, 2)
         self.assertIn("nope.txt", task.error)
 
+    def test_per_task_cwd(self):
+        (self.dir / "sub").mkdir()
+        result = self.run_spec({"name": "cwdtest", "tasks": [
+            {"name": "inner", "cwd": "sub", "produces": ["inner.txt"],
+             "run": script("open('inner.txt','w').write('deep')")},
+        ]})
+        self.assertEqual(result.status, "success")
+        self.assertEqual((self.dir / "sub" / "inner.txt").read_text(), "deep")
+
     def test_env_layering(self):
         result = self.run_spec({"name": "envy", "env": {"WHO": "flow"}, "tasks": [
             {"name": "show", "env": {"WHO": "task"},

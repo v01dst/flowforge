@@ -5,7 +5,7 @@ from .models import Event, FlowResult, TaskResult
 from .report import render_text
 from .spec import FlowSpec, SpecError, Task, load_spec, parse_spec, validate
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Engine", "run_flow", "Event", "FlowResult", "TaskResult", "render_text",
